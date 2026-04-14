@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlucoWise — TiraZen™ Smart Medication Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0c2461;--navy-l:#1a3a7c;--navy-m:#2355ab;--navy-pale:#e8edf8;
+  --green:#0d5c3a;--green-l:#127a4e;--green-pale:#e5f4ec;--green-mid:#1aab6d;
+  --white:#ffffff;--bg:#f4f6f9;--bg2:#edf0f5;
+  --gray-100:#f0f2f6;--gray-200:#e2e6ed;--gray-400:#9da6b8;--gray-600:#5a6475;--gray-900:#151c2c;
+  --red:#b91c1c;--red-pale:#fef2f2;
+  --amber:#92600a;--amber-pale:#fffbeb;
+  --r:10px;--rl:16px;--rx:22px;
+  --shadow:0 2px 12px rgba(12,36,97,0.08);--shadow-l:0 8px 32px rgba(12,36,97,0.13)
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--gray-900);font-size:14px;line-height:1.6;overflow:hidden;height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sb{width:220px;background:var(--navy);flex-shrink:0;display:flex;flex-direction:column;overflow:hidden}
+.sb-logo{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.logo-wrap{display:flex;align-items:center;gap:9px}
+.logo-mark{width:36px;height:36px;background:var(--green-mid);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:20px;height:20px;fill:white}
+.logo-name{font-size:16px;font-weight:700;color:white;letter-spacing:-0.3px}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.45);font-style:italic}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 0;scrollbar-width:none}
+.sb-nav::-webkit-scrollbar{display:none}
+.nav-sec{padding:12px 16px 4px;font-size:10px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:0.1em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;color:rgba(255,255,255,0.65);border-left:3px solid transparent;font-size:12.5px;transition:all 0.15s;position:relative}
+.ni:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.9)}
+.ni.on{background:rgba(255,255,255,0.11);color:white;border-left-color:var(--green-mid)}
+.ni svg{width:15px;height:15px;flex-shrink:0}
+.ni-badge{margin-left:auto;background:var(--green-l);color:white;font-size:9px;padding:2px 6px;border-radius:20px;font-weight:600}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:9px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--navy-m);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0}
+.av-info .av-name{font-size:12px;font-weight:600;color:white}
+.av-info .av-role{font-size:10px;color:rgba(255,255,255,0.4)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:white;border-bottom:1px solid var(--gray-200);padding:0 22px;height:54px;display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 1px 0 var(--gray-200)}
+.topbar-title{font-size:16px;font-weight:700;color:var(--navy);flex:1;letter-spacing:-0.3px}
+.top-pill{background:var(--green-pale);color:var(--green-l);font-size:11px;padding:4px 12px;border-radius:20px;font-weight:600;border:1px solid rgba(13,92,58,0.18)}
+.top-bell{width:34px;height:34px;border-radius:8px;background:var(--gray-100);border:1px solid var(--gray-200);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.bell-dot{position:absolute;top:7px;right:7px;width:6px;height:6px;background:#ef4444;border-radius:50%;border:1.5px solid white}
+.content{flex:1;overflow-y:auto;padding:20px 22px;scrollbar-width:thin}
+.content::-webkit-scrollbar{width:5px}
+.content::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px}
+.pg{display:none}
+.pg.on{display:block}
+
+/* CARDS & GRID */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.card{background:white;border-radius:var(--rl);border:1px solid var(--gray-200);padding:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ct{font-size:13px;font-weight:700;color:var(--navy)}
+.badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700;white-space:nowrap}
+.b-g{background:var(--green-pale);color:var(--green-l);border:1px solid rgba(13,92,58,0.15)}
+.b-a{background:var(--amber-pale);color:var(--amber)}
+.b-r{background:var(--red-pale);color:var(--red)}
+.b-b{background:var(--navy-pale);color:var(--navy)}
+.mc{background:white;border-radius:var(--rl);border:1px solid var(--gray-200);padding:14px 16px;box-shadow:var(--shadow)}
+.ml{font-size:11px;color:var(--gray-600);font-weight:500;margin-bottom:3px;display:flex;align-items:center;gap:4px}
+.mv{font-size:22px;font-weight:700;color:var(--navy);line-height:1.2}
+.mu{font-size:12px;font-weight:400;color:var(--gray-400);margin-left:1px}
+.md{font-size:11px;margin-top:3px}
+.dp{color:var(--green-l)}
+.dn{color:var(--red)}
+.pbar{height:5px;background:var(--gray-200);border-radius:3px;overflow:hidden;margin-top:8px}
+.pf{height:100%;border-radius:3px}
+.pf-g{background:linear-gradient(90deg,var(--green-mid),var(--green-l))}
+.pf-n{background:linear-gradient(90deg,var(--navy-m),var(--navy))}
+.pf-a{background:linear-gradient(90deg,#f59e0b,#d97706)}
+
+/* BUTTONS & INPUTS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;font-family:inherit}
+.btn-p{background:var(--navy);color:white}
+.btn-p:hover{background:var(--navy-l)}
+.btn-g{background:var(--green-l);color:white}
+.btn-g:hover{background:var(--green)}
+.btn-o{background:transparent;color:var(--navy);border:1.5px solid var(--gray-200)}
+.btn-o:hover{background:var(--gray-100)}
+.btn-s{padding:5px 11px;font-size:11.5px}
+.inp{width:100%;padding:9px 11px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:13px;color:var(--gray-900);background:white;outline:none;font-family:inherit;transition:border-color 0.15s}
+.inp:focus{border-color:var(--navy-m)}
+.sel{width:100%;padding:9px 11px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:13px;color:var(--gray-900);background:white;outline:none;font-family:inherit}
+.lbl{font-size:11.5px;font-weight:600;color:var(--gray-600);margin-bottom:4px;display:block}
+.fr{margin-bottom:11px}
+
+/* TIMELINE */
+.tl{position:relative;padding-left:18px}
+.tl::before{content:'';position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--gray-200)}
+.tli{position:relative;margin-bottom:13px}
+.tld{position:absolute;left:-15px;width:10px;height:10px;border-radius:50%;background:var(--green-l);border:2px solid white;top:4px;z-index:1}
+.tld.a{background:#f59e0b}
+.tld.r{background:var(--red)}
+.tlc{background:var(--gray-100);border-radius:8px;padding:9px 11px;border:1px solid var(--gray-200)}
+.tld8{font-size:10px;color:var(--gray-400);margin-bottom:2px}
+.tlt{font-size:12px;font-weight:700;color:var(--navy)}
+.tltx{font-size:11.5px;color:var(--gray-600)}
+
+/* CHAT */
+.chat-msgs{height:200px;overflow-y:auto;padding:10px;background:var(--gray-100);border-radius:var(--r);border:1px solid var(--gray-200);margin-bottom:9px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+.mr{display:flex;gap:7px}
+.mr.u{flex-direction:row-reverse}
+.bub{max-width:78%;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.55}
+.b-ai{background:white;border:1px solid var(--gray-200);color:var(--gray-900);border-radius:0 12px 12px 12px}
+.b-user{background:var(--navy);color:white;border-radius:12px 0 12px 12px}
+.mav{width:27px;height:27px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.mav-ai{background:var(--green-pale);color:var(--green-l)}
+.mav-u{background:var(--navy-m);color:white}
+.ci{display:flex;gap:7px}
+
+/* DOSE TRACKER */
+.dose-grid{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.dw{width:38px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid transparent;flex-direction:column;gap:1px;transition:transform 0.1s}
+.dw:hover{transform:scale(1.08)}
+.dw-done{background:var(--green-l);color:white}
+.dw-del{background:#f59e0b;color:white}
+.dw-due{background:var(--navy);color:white}
+.dw-up{background:var(--gray-100);color:var(--gray-600);border-color:var(--gray-200)}
+
+/* ROADMAP */
+.rm{display:flex;align-items:flex-start;overflow-x:auto;padding-bottom:8px;gap:0}
+.rm-s{flex:1;min-width:90px;text-align:center;position:relative}
+.rm-s::after{content:'';position:absolute;top:19px;left:50%;width:100%;height:2px;background:var(--gray-200);z-index:0}
+.rm-s:last-child::after{display:none}
+.rm-c{width:38px;height:38px;border-radius:50%;background:var(--gray-200);display:flex;align-items:center;justify-content:center;margin:0 auto 7px;position:relative;z-index:1;font-size:11px;font-weight:700;color:var(--gray-600);transition:all 0.2s}
+.rm-c.done{background:var(--green-l);color:white}
+.rm-c.cur{background:var(--navy);color:white;box-shadow:0 0 0 5px rgba(12,36,97,0.12)}
+.rm-c.fut{background:var(--gray-200);color:var(--gray-400)}
+.rm-l{font-size:11px;font-weight:700;color:var(--navy)}
+.rm-d{font-size:10px;color:var(--gray-600);margin-top:2px}
+
+/* SUPPLEMENTS */
+.supp{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:var(--r);margin-bottom:7px;background:white}
+.supp-i{width:34px;height:34px;border-radius:8px;background:var(--green-pale);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.supp-n{font-size:12.5px;font-weight:700;color:var(--navy)}
+.supp-r{font-size:11px;color:var(--gray-600)}
+.supp-d{font-size:11px;font-weight:700;color:var(--green-l);margin-left:auto;white-space:nowrap}
+
+/* FOOD CHIPS */
+.chip{display:inline-flex;align-items:center;background:var(--green-pale);color:var(--green-l);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:600;margin:3px;border:1px solid rgba(13,92,58,0.18)}
+.chip.bad{background:var(--red-pale);color:var(--red);border-color:rgba(185,28,28,0.18)}
+.chip.neu{background:var(--amber-pale);color:var(--amber);border-color:rgba(146,96,10,0.18)}
+
+/* STAT ROWS */
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100)}
+.sr:last-child{border-bottom:none}
+.sl{font-size:12.5px;color:var(--gray-600)}
+.sv{font-size:12.5px;font-weight:600;color:var(--navy)}
+
+/* COMPARE BARS */
+.cmp-bar{height:22px;border-radius:5px;display:flex;align-items:center;padding:0 10px;font-size:11px;font-weight:700;color:white;margin-bottom:6px}
+
+/* APPOINTMENTS */
+.appt{display:flex;align-items:center;gap:11px;padding:11px;border:1.5px solid var(--gray-200);border-radius:var(--r);margin-bottom:8px;background:white}
+.appt-dt{width:38px;text-align:center;background:var(--navy);border-radius:8px;padding:6px 2px;color:white;flex-shrink:0}
+.appt-day{font-size:16px;font-weight:700;line-height:1}
+.appt-mon{font-size:9px;opacity:0.65}
+.appt-ttl{font-size:12.5px;font-weight:700;color:var(--navy)}
+.appt-sub{font-size:11px;color:var(--gray-600)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:2px solid var(--gray-200)}
+.tab{padding:8px 15px;font-size:12.5px;font-weight:600;color:var(--gray-600);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.15s}
+.tab.on{color:var(--navy);border-bottom-color:var(--navy)}
+
+/* DOCTOR CARDS */
+.doc-c{display:flex;align-items:center;gap:11px;padding:11px;border:1.5px solid var(--gray-200);border-radius:var(--r);margin-bottom:8px;background:white;cursor:pointer}
+.doc-c:hover{border-color:var(--navy-m);background:var(--navy-pale)}
+.doc-av{width:42px;height:42px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0;position:relative}
+.odot{position:absolute;bottom:1px;right:1px;width:9px;height:9px;background:#22c55e;border-radius:50%;border:1.5px solid white}
+.doc-nm{font-size:13px;font-weight:700;color:var(--navy)}
+.doc-sp{font-size:11px;color:var(--gray-600)}
+
+/* FOOD UPLOAD */
+.fu-box{border:2px dashed var(--gray-200);border-radius:var(--rl);padding:22px;text-align:center;cursor:pointer;transition:all 0.15s;margin-bottom:14px}
+.fu-box:hover{border-color:var(--navy-m);background:var(--navy-pale)}
+
+/* NOTIF ITEMS */
+.ni-card{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:8px;margin-bottom:6px;border:1.5px solid var(--gray-200);background:white}
+.ni-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+
+/* SECTION TITLE */
+.stitle{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:14px;letter-spacing:-0.2px}
+
+/* CONFIRM STRIP */
+.confirm{display:none;margin-top:9px;background:var(--green-pale);padding:8px 12px;border-radius:8px;font-size:12px;color:var(--green-l);font-weight:600;border:1px solid rgba(13,92,58,0.2)}
+.warn{background:var(--amber-pale);padding:9px 12px;border-radius:8px;font-size:12px;color:var(--amber);font-weight:500;margin-top:9px}
+.info-box{background:var(--navy-pale);padding:10px 13px;border-radius:8px;font-size:12.5px;color:var(--navy);font-weight:500}
+.success-box{background:var(--green-pale);padding:10px 13px;border-radius:8px;font-size:12.5px;color:var(--green-l);font-weight:500;border:1px solid rgba(13,92,58,0.15)}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sb">
+    <div class="sb-logo">
+      <div class="logo-wrap">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">GlucoWise</div>
+          <div class="logo-sub">Powered by TiraZen™</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Overview</div>
+      <div class="ni on" onclick="nav('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Dashboard
+      </div>
+      <div class="ni" onclick="nav('profile',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        Patient Profile
+      </div>
+      <div class="nav-sec">Treatment</div>
+      <div class="ni" onclick="nav('doses',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
+        Dose Tracker
+        <span class="ni-badge">Mon</span>
+      </div>
+      <div class="ni" onclick="nav('roadmap',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></svg>
+        Dose Roadmap
+      </div>
+      <div class="nav-sec">AI Features</div>
+      <div class="ni" onclick="nav('assistant',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        Smart Assistant
+      </div>
+      <div class="ni" onclick="nav('monitor',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        Health Monitor
+      </div>
+      <div class="ni" onclick="nav('food',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7H1v-2h15.03v2z"/></svg>
+        Food Analyzer
+      </div>
+      <div class="nav-sec">Health</div>
+      <div class="ni" onclick="nav('supplements',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 2C15 2 12 5 12 5s-3-3-5.5-3C3.46 2 1 4.46 1 7.5 1 12.28 12 22 12 22s11-9.72 11-14.5C23 4.46 20.54 2 17.5 2z"/></svg>
+        Supplements
+      </div>
+      <div class="ni" onclick="nav('calories',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg>
+        Calorie Calculator
+      </div>
+      <div class="nav-sec">Communication</div>
+      <div class="ni" onclick="nav('doctor',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        Doctor Portal
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div class="av">AH</div>
+      <div class="av-info">
+        <div class="av-name">Ahmed Hassan</div>
+        <div class="av-role">Patient · Week 12</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="pt">Smart Dashboard</div>
+      <div class="top-pill">TiraZen™ 7.5mg · Week 12</div>
+      <div class="top-bell">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="var(--navy)"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <div class="bell-dot"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+<!-- ═══════════════════════ DASHBOARD ═══════════════════════ -->
+<div class="pg on" id="pg-dashboard">
+  <div class="g4">
+    <div class="mc">
+      <div class="ml">⚖ Current Weight</div>
+      <div class="mv">91.4<span class="mu">kg</span></div>
+      <div class="md dp">▼ 8.6kg lost since start</div>
+      <div class="pbar"><div class="pf pf-g" style="width:62%"></div></div>
+    </div>
+    <div class="mc">
+      <div class="ml">💉 Dose Adherence</div>
+      <div class="mv">94<span class="mu">%</span></div>
+      <div class="md dp">11 of 12 doses on time</div>
+      <div class="pbar"><div class="pf pf-n" style="width:94%"></div></div>
+    </div>
+    <div class="mc">
+      <div class="ml">🩸 HbA1c (Latest)</div>
+      <div class="mv">6.8<span class="mu">%</span></div>
+      <div class="md dp">▼ from 8.2% at baseline</div>
+      <div class="pbar"><div class="pf pf-g" style="width:72%"></div></div>
+    </div>
+    <div class="mc">
+      <div class="ml">📅 Next Dose</div>
+      <div class="mv" style="font-size:17px">Mon Apr 14</div>
+      <div class="md" style="color:var(--navy)">7.5mg · Thigh (Right)</div>
+      <div class="pbar"><div class="pf pf-a" style="width:85%"></div></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div class="ct">Weight Progress vs Clinical Average</div><span class="badge b-g">Above Average</span></div>
+      <div style="position:relative;height:185px"><canvas id="wChart"></canvas></div>
+      <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--gray-600)">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;background:var(--navy);display:inline-block;border-radius:1px"></span>Your weight</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;background:var(--green-l);display:inline-block;border-radius:1px;border-bottom:1px dashed"></span>Clinical average</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="ct">Side Effects Timeline</div><span class="badge b-a">3 events</span></div>
+      <div class="tl">
+        <div class="tli">
+          <div class="tld a"></div>
+          <div class="tlc"><div class="tld8">Week 2 · Apr 2025</div><div class="tlt">Mild Nausea</div><div class="tltx">Resolved in 3 days. Advised smaller meals before injection.</div></div>
+        </div>
+        <div class="tli">
+          <div class="tld a"></div>
+          <div class="tlc"><div class="tld8">Week 5 · Apr 2025</div><div class="tlt">Injection Site Redness</div><div class="tltx">Minor reaction. Site rotated. Resolved within 48 hours.</div></div>
+        </div>
+        <div class="tli">
+          <div class="tld"></div>
+          <div class="tlc"><div class="tld8">Week 9 · May 2025</div><div class="tlt">Dose Escalation — 7.5mg</div><div class="tltx">Smooth transition. No adverse events. Excellent tolerance.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="card-h"><div class="ct">Blood Glucose Trend</div><span class="badge b-g">Controlled</span></div>
+      <div style="position:relative;height:120px"><canvas id="bgChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="ct">Weekly Dose Adherence</div><span class="badge b-b">12 weeks</span></div>
+      <div style="position:relative;height:120px"><canvas id="adChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="ct">Upcoming Reminders</div></div>
+      <div class="ni-card">
+        <div class="ni-icon" style="background:var(--green-pale)">💉</div>
+        <div><div style="font-size:12px;font-weight:700;color:var(--navy)">TiraZen™ Injection</div><div style="font-size:11px;color:var(--gray-600)">Mon Apr 14 · 9:00 AM</div></div>
+      </div>
+      <div class="ni-card">
+        <div class="ni-icon" style="background:var(--amber-pale)">🩺</div>
+        <div><div style="font-size:12px;font-weight:700;color:var(--navy)">Dr. Kareem Follow-up</div><div style="font-size:11px;color:var(--gray-600)">Thu Apr 17 · 11:30 AM</div></div>
+      </div>
+      <div class="ni-card">
+        <div class="ni-icon" style="background:var(--red-pale)">🔬</div>
+        <div><div style="font-size:12px;font-weight:700;color:var(--navy)">HbA1c Lab Test</div><div style="font-size:11px;color:var(--gray-600)">Sat Apr 19 · Fasting req.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PATIENT PROFILE ═══════════════════════ -->
+<div class="pg" id="pg-profile">
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h"><div class="ct">Personal Information</div><button class="btn btn-o btn-s">Edit Profile</button></div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--gray-200)">
+          <div style="width:58px;height:58px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:white">AH</div>
+          <div>
+            <div style="font-size:17px;font-weight:700;color:var(--navy);letter-spacing:-0.3px">Ahmed Hassan</div>
+            <div style="font-size:11px;color:var(--gray-600);margin-bottom:4px">Patient ID: TZ-2025-00847</div>
+            <span class="badge b-g">Active Treatment</span>
+          </div>
+        </div>
+        <div class="sr"><span class="sl">Date of Birth</span><span class="sv">March 12, 1978 (47 yrs)</span></div>
+        <div class="sr"><span class="sl">Gender</span><span class="sv">Male</span></div>
+        <div class="sr"><span class="sl">Blood Type</span><span class="sv">A+</span></div>
+        <div class="sr"><span class="sl">Height</span><span class="sv">175 cm</span></div>
+        <div class="sr"><span class="sl">Starting Weight</span><span class="sv">100.0 kg</span></div>
+        <div class="sr"><span class="sl">Current Weight</span><span class="sv" style="color:var(--green-l)">91.4 kg</span></div>
+        <div class="sr"><span class="sl">Starting BMI</span><span class="sv">32.7 (Obese Class I)</span></div>
+        <div class="sr"><span class="sl">Current BMI</span><span class="sv" style="color:var(--green-l)">29.8 (Overweight)</span></div>
+        <div class="sr"><span class="sl">Phone</span><span class="sv">+20 100 234 5678</span></div>
+        <div class="sr"><span class="sl">Emergency Contact</span><span class="sv">Fatima Hassan (Wife)</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h"><div class="ct">Medical Conditions</div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <span class="badge b-r" style="padding:5px 10px">Type 2 Diabetes (2019)</span>
+          <span class="badge b-a" style="padding:5px 10px">Hypertension Stage 1</span>
+          <span class="badge b-a" style="padding:5px 10px">Dyslipidemia</span>
+          <span class="badge b-b" style="padding:5px 10px">Non-alcoholic Fatty Liver</span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h"><div class="ct">Current Medications</div></div>
+        <div class="sr"><span class="sl">TiraZen™ (tirzepatide)</span><span class="sv">7.5mg · Weekly</span></div>
+        <div class="sr"><span class="sl">Metformin</span><span class="sv">500mg · Twice daily</span></div>
+        <div class="sr"><span class="sl">Amlodipine</span><span class="sv">5mg · Once daily</span></div>
+        <div class="sr"><span class="sl">Rosuvastatin</span><span class="sv">10mg · Nightly</span></div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h"><div class="ct">Lab Results (Latest)</div><span class="badge b-b">Apr 2025</span></div>
+        <div class="sr"><span class="sl">HbA1c</span><span class="sv" style="color:var(--green-l)">6.8% ✓</span></div>
+        <div class="sr"><span class="sl">Fasting Glucose</span><span class="sv" style="color:var(--green-l)">112 mg/dL ✓</span></div>
+        <div class="sr"><span class="sl">LDL Cholesterol</span><span class="sv">105 mg/dL</span></div>
+        <div class="sr"><span class="sl">Triglycerides</span><span class="sv" style="color:var(--amber)">168 mg/dL ↓</span></div>
+        <div class="sr"><span class="sl">eGFR (Kidney)</span><span class="sv">82 mL/min ✓</span></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:8px">Allergies & Warnings</div>
+        <div style="background:var(--red-pale);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--red);font-weight:600;margin-bottom:8px">⚠ Penicillin allergy — anaphylaxis risk. Inform all providers.</div>
+        <div style="font-size:12px;color:var(--gray-600)">Lactose intolerant. GI sensitivity to high-fat meals. No known food allergies.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DOSE TRACKER ═══════════════════════ -->
+<div class="pg" id="pg-doses">
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">
+        <div class="ct">12-Week Injection Log</div>
+        <button class="btn btn-g btn-s" onclick="genReport()">📋 Doctor Report</button>
+      </div>
+      <div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Each block = one weekly dose. Click to view details.</div>
+      <div class="dose-grid">
+        <div class="dw dw-done" title="Week 1 — Apr 7, 2.5mg — Abdomen L">W1<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done" title="Week 2 — Apr 14, 2.5mg — Abdomen R">W2<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W3<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W4<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W5<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W6<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W7<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W8<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W9<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-done">W10<span style="font-size:9px">✓</span></div>
+        <div class="dw dw-del" title="Week 11 — Delayed by 2 days">W11<span style="font-size:9px">!</span></div>
+        <div class="dw dw-due" title="Week 12 — Due Monday April 14">W12<span style="font-size:9px">→</span></div>
+      </div>
+      <div style="display:flex;gap:14px;font-size:11px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:11px;height:11px;background:var(--green-l);border-radius:3px;display:inline-block"></span>Completed</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:11px;height:11px;background:#f59e0b;border-radius:3px;display:inline-block"></span>Delayed</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:11px;height:11px;background:var(--navy);border-radius:3px;display:inline-block"></span>Due next</span>
+      </div>
+      <div id="report-conf" class="confirm"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="ct">Injection Site Rotation Map</div><span class="badge b-g">Healthy Pattern</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px;text-align:center">Abdomen</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;justify-items:center">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">1</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">3</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">5</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">7</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gray-400)">—</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gray-400)">—</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px;text-align:center">Thigh (L / R)</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;justify-items:center">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">2</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">4</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">6</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">8</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white" title="Next dose site">12</div>
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gray-400)">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="success-box" style="margin-top:12px">✓ Excellent rotation. No lipohypertrophy risk. Next: Right thigh.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div class="ct">Log Side Effect</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end">
+      <div class="fr" style="margin:0">
+        <label class="lbl">Symptom</label>
+        <select class="sel" id="se-s"><option>Nausea</option><option>Vomiting</option><option>Injection site reaction</option><option>Headache</option><option>Fatigue</option><option>Diarrhea</option><option>Constipation</option><option>Other</option></select>
+      </div>
+      <div class="fr" style="margin:0">
+        <label class="lbl">Severity</label>
+        <select class="sel" id="se-sv"><option>Mild</option><option>Moderate</option><option>Severe</option></select>
+      </div>
+      <div class="fr" style="margin:0">
+        <label class="lbl">Duration</label>
+        <select class="sel"><option>Under 1 day</option><option>1–3 days</option><option>3–7 days</option><option>Ongoing</option></select>
+      </div>
+      <button class="btn btn-p" onclick="logSE()">Log</button>
+    </div>
+    <div id="se-conf" class="confirm"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ROADMAP ═══════════════════════ -->
+<div class="pg" id="pg-roadmap">
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div class="ct">TiraZen™ Dose Escalation Roadmap</div><span class="badge b-b">Currently: Step 3 of 6</span></div>
+    <div class="rm">
+      <div class="rm-s"><div class="rm-c done">✓</div><div class="rm-l">Start</div><div class="rm-d">2.5mg · Wk 1–4</div></div>
+      <div class="rm-s"><div class="rm-c done">✓</div><div class="rm-l">Step 2</div><div class="rm-d">5mg · Wk 5–8</div></div>
+      <div class="rm-s"><div class="rm-c cur">→</div><div class="rm-l">Current</div><div class="rm-d">7.5mg · Wk 9–12</div></div>
+      <div class="rm-s"><div class="rm-c fut">4</div><div class="rm-l">Step 4</div><div class="rm-d">10mg · Wk 13–16</div></div>
+      <div class="rm-s"><div class="rm-c fut">5</div><div class="rm-l">Step 5</div><div class="rm-d">12.5mg · Wk 17–20</div></div>
+      <div class="rm-s"><div class="rm-c fut">M</div><div class="rm-l">Maintenance</div><div class="rm-d">15mg · Ongoing</div></div>
+    </div>
+    <div class="info-box" style="margin-top:14px">
+      <strong>Next decision point — Apr 17:</strong> If HbA1c remains &lt;7% at your Week 12 review, Dr. Kareem may keep you at 7.5mg as your maintenance dose. Your current HbA1c is 6.8% — excellent response!
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div class="ct">Your Progress vs Clinical Trial Averages</div></div>
+      <div style="margin-bottom:13px">
+        <div style="font-size:11.5px;color:var(--gray-600);margin-bottom:5px;font-weight:600">Weight Loss after 12 Weeks</div>
+        <div class="cmp-bar" style="width:86%;background:var(--navy)">You: −8.6kg (8.6%)</div>
+        <div class="cmp-bar" style="width:72%;background:var(--green-l)">Trial avg: −7.2kg (7.2%)</div>
+      </div>
+      <div style="margin-bottom:13px">
+        <div style="font-size:11.5px;color:var(--gray-600);margin-bottom:5px;font-weight:600">HbA1c Reduction</div>
+        <div class="cmp-bar" style="width:84%;background:var(--navy)">You: −1.4% (8.2% → 6.8%)</div>
+        <div class="cmp-bar" style="width:76%;background:var(--green-l)">Trial avg: −1.2%</div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;color:var(--gray-600);margin-bottom:5px;font-weight:600">Adherence Rate</div>
+        <div class="cmp-bar" style="width:94%;background:var(--navy)">You: 94%</div>
+        <div class="cmp-bar" style="width:80%;background:var(--green-l)">Trial average: 80%</div>
+      </div>
+      <div class="success-box" style="margin-top:11px">🏆 You are outperforming clinical trial averages on all key metrics!</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="ct">Weight Loss Projection (to Week 32)</div></div>
+      <div style="position:relative;height:200px"><canvas id="projChart"></canvas></div>
+      <div style="font-size:11px;color:var(--gray-600);margin-top:6px">Projection assumes continued 7.5mg or escalation to 10mg at Week 13.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SMART ASSISTANT ═══════════════════════ -->
+<div class="pg" id="pg-assistant">
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:34px;height:34px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white">AI</div>
+          <div><div class="ct" style="margin:0">TiraZen™ Medical Assistant</div><div style="font-size:10px;color:var(--green-l);font-weight:600">● Online · Evidence-Based Responses</div></div>
+        </div>
+      </div>
+      <div class="chat-msgs" id="ai-msgs">
+        <div class="mr">
+          <div class="mav mav-ai">AI</div>
+          <div class="bub b-ai">Hello Ahmed! I'm your TiraZen™ medical assistant. I'm trained on clinical data for tirzepatide and can answer your questions about medication, side effects, diet, and lifestyle. How can I help you today?</div>
+        </div>
+      </div>
+      <div class="ci">
+        <input class="inp" id="ai-inp" placeholder="Ask about your medication..." onkeydown="if(event.key==='Enter')sendAI()" style="flex:1">
+        <button class="btn btn-p" onclick="sendAI()">Send</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin-bottom:12px">Frequently Asked Questions</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <button class="btn btn-o" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="qaClick('Can I eat before my injection?')">Can I eat before my injection?</button>
+        <button class="btn btn-o" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="qaClick('What if I miss a dose?')">What if I miss a dose?</button>
+        <button class="btn btn-o" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="qaClick('Is nausea normal with TiraZen?')">Is nausea normal with TiraZen™?</button>
+        <button class="btn btn-o" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="qaClick('What foods should I avoid?')">What foods should I avoid?</button>
+        <button class="btn btn-o" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="qaClick('How long until I see results?')">How long until I see results?</button>
+        <button class="btn btn-o" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="qaClick('Can I drink alcohol on TiraZen?')">Can I drink alcohol on TiraZen™?</button>
+        <button class="btn btn-o" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="qaClick('How do I store TiraZen pens?')">How do I store TiraZen™ pens?</button>
+      </div>
+      <div style="margin-top:12px;padding:10px 12px;background:var(--navy-pale);border-radius:8px;font-size:11.5px;color:var(--navy)">
+        <strong>Disclaimer:</strong> This assistant provides general educational information only. Always consult Dr. Kareem for personalized medical decisions.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ HEALTH MONITOR ═══════════════════════ -->
+<div class="pg" id="pg-monitor">
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h">
+      <div class="ct">AI Lifestyle Analysis — Drug Effectiveness Score</div>
+      <span class="badge b-g">Score: 78 / 100</span>
+    </div>
+    <div class="g2" style="margin-bottom:0">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--green-l);margin-bottom:8px">✓ Boosting Effectiveness</div>
+        <div class="chip">Consistent injection timing</div>
+        <div class="chip">Mediterranean-style diet</div>
+        <div class="chip">Daily 30+ min walking</div>
+        <div class="chip">Adequate sleep (7h avg)</div>
+        <div class="chip">Reduced sugar intake</div>
+        <div class="chip">No alcohol this month</div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">⚠ Reducing Effectiveness</div>
+        <div class="chip bad">High-fat meal on injection day (×3)</div>
+        <div class="chip bad">Late dinner after 10PM (×3 this wk)</div>
+        <div class="chip neu">Stress increase (self-reported)</div>
+        <div class="chip neu">Inconsistent meal timing</div>
+        <div class="chip neu">Water intake below target</div>
+      </div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="ct" style="margin-bottom:10px">This Week's Habits</div>
+      <div class="sr"><span class="sl">Avg daily steps</span><span class="sv" style="color:var(--green-l)">6,840</span></div>
+      <div class="sr"><span class="sl">Meals logged</span><span class="sv">18 / 21</span></div>
+      <div class="sr"><span class="sl">Avg sleep</span><span class="sv">6.9 hrs</span></div>
+      <div class="sr"><span class="sl">Water intake</span><span class="sv" style="color:var(--amber)">1.6L avg ↓</span></div>
+      <div class="sr"><span class="sl">Stress level</span><span class="sv" style="color:var(--amber)">Moderate</span></div>
+      <div class="sr"><span class="sl">Alcohol</span><span class="sv" style="color:var(--green-l)">None ✓</span></div>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin-bottom:10px">AI Smart Recommendations</div>
+      <div class="ni-card">
+        <div class="ni-icon" style="background:var(--green-pale)">💧</div>
+        <div><div style="font-size:12px;font-weight:700;color:var(--navy)">Increase water to 2.5L/day</div><div style="font-size:11px;color:var(--gray-600)">Hydration reduces nausea by up to 40%</div></div>
+      </div>
+      <div class="ni-card">
+        <div class="ni-icon" style="background:var(--amber-pale)">🍽️</div>
+        <div><div style="font-size:12px;font-weight:700;color:var(--navy)">Finish dinner by 7:30 PM</div><div style="font-size:11px;color:var(--gray-600)">Optimal GLP-1 receptor response window</div></div>
+      </div>
+      <div class="ni-card">
+        <div class="ni-icon" style="background:var(--green-pale)">🚶</div>
+        <div><div style="font-size:12px;font-weight:700;color:var(--navy)">10-min post-meal walk</div><div style="font-size:11px;color:var(--gray-600)">Lowers post-meal glucose by ~18%</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin-bottom:10px">Log Today's Habits</div>
+      <div class="fr">
+        <label class="lbl">Meals today</label>
+        <select class="sel"><option>3 balanced meals</option><option>2 meals</option><option>4 small meals</option></select>
+      </div>
+      <div class="fr">
+        <label class="lbl">Physical activity</label>
+        <select class="sel"><option>Walking 30 min</option><option>No exercise</option><option>Gym workout</option><option>Swimming</option><option>Other</option></select>
+      </div>
+      <div class="fr">
+        <label class="lbl">Stress level today</label>
+        <select class="sel"><option>Low</option><option>Moderate</option><option>High</option></select>
+      </div>
+      <button class="btn btn-g" style="width:100%" onclick="this.textContent='✓ Logged!';this.style.background='var(--green)';setTimeout(()=>{this.textContent='Save Habit Log';this.style.background=''},2500)">Save Habit Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SUPPLEMENTS ═══════════════════════ -->
+<div class="pg" id="pg-supplements">
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-h"><div class="ct">AI-Recommended Supplements</div><span class="badge b-g">Based on Your Profile</span></div>
+        <div class="supp">
+          <div class="supp-i">☀️</div>
+          <div><div class="supp-n">Vitamin D3 + K2</div><div class="supp-r">Lab shows deficiency. Enhances insulin sensitivity & supports bone health on Metformin</div></div>
+          <div class="supp-d">2000 IU/day</div>
+        </div>
+        <div class="supp">
+          <div class="supp-i">🧲</div>
+          <div><div class="supp-n">Magnesium Glycinate</div><div class="supp-r">Metformin depletes magnesium. Critical for glucose metabolism and nerve function</div></div>
+          <div class="supp-d">300mg nightly</div>
+        </div>
+        <div class="supp">
+          <div class="supp-i">🐟</div>
+          <div><div class="supp-n">Omega-3 (EPA + DHA)</div><div class="supp-r">Dyslipidemia management. Reduces triglycerides and cardiovascular inflammation</div></div>
+          <div class="supp-d">1g × 2/day</div>
+        </div>
+        <div class="supp">
+          <div class="supp-i">⚡</div>
+          <div><div class="supp-n">CoQ10</div><div class="supp-r">Statin therapy depletes CoQ10. Restores cellular energy production & heart health</div></div>
+          <div class="supp-d">200mg/day</div>
+        </div>
+        <div class="supp">
+          <div class="supp-i">🌿</div>
+          <div><div class="supp-n">Berberine</div><div class="supp-r">Synergistic with GLP-1 agonists. Enhances glucose uptake and reduces HbA1c</div></div>
+          <div class="supp-d">500mg × 2/day</div>
+        </div>
+        <div class="supp">
+          <div class="supp-i">🅱️</div>
+          <div><div class="supp-n">Vitamin B12</div><div class="supp-r">Metformin reduces B12 absorption. Prevents peripheral neuropathy risk</div></div>
+          <div class="supp-d">1000mcg/day</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h"><div class="ct">Interaction Checker</div></div>
+        <div class="success-box" style="margin-bottom:12px">✓ No adverse interactions between current supplements and TiraZen™ detected.</div>
+        <div class="fr">
+          <label class="lbl">Check a new supplement</label>
+          <input class="inp" id="supp-inp" placeholder="e.g. Zinc, Chromium, B12...">
+        </div>
+        <button class="btn btn-p" style="width:100%" onclick="checkSupp()">Check Interaction</button>
+        <div id="supp-res" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:10px">Avoid with TiraZen™</div>
+        <div class="chip bad">St. John's Wort</div>
+        <div class="chip bad">High-dose Zinc (&gt;40mg/day)</div>
+        <div class="chip neu">Iron (separate by 2 hours)</div>
+        <div class="chip neu">Calcium (separate by 2 hours)</div>
+        <div class="chip neu">Fat-soluble vitamins on empty stomach</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ CALORIE CALCULATOR ═══════════════════════ -->
+<div class="pg" id="pg-calories">
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div class="ct">Daily Calorie & Macro Calculator</div></div>
+      <div class="fr"><label class="lbl">Age</label><input class="inp" type="number" id="cc-age" value="47"></div>
+      <div class="fr"><label class="lbl">Weight (kg)</label><input class="inp" type="number" id="cc-wt" value="91.4"></div>
+      <div class="fr"><label class="lbl">Height (cm)</label><input class="inp" type="number" id="cc-ht" value="175"></div>
+      <div class="fr">
+        <label class="lbl">Activity Level</label>
+        <select class="sel" id="cc-act">
+          <option value="1.2">Sedentary (desk job, no exercise)</option>
+          <option value="1.375" selected>Lightly active (1–3 days/week)</option>
+          <option value="1.55">Moderately active (3–5 days/week)</option>
+          <option value="1.725">Very active (6–7 days/week)</option>
+        </select>
+      </div>
+      <div class="fr">
+        <label class="lbl">Goal</label>
+        <select class="sel" id="cc-goal">
+          <option value="-500">Weight loss (−500 kcal deficit)</option>
+          <option value="-300">Moderate loss (−300 kcal)</option>
+          <option value="0">Maintain weight</option>
+        </select>
+      </div>
+      <button class="btn btn-g" style="width:100%;margin-top:4px" onclick="calcCal()">Calculate My Targets</button>
+    </div>
+    <div class="card" id="cal-out">
+      <div class="ct" style="margin-bottom:12px">Your Daily Targets</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="mc"><div class="ml">Daily Target</div><div class="mv" id="rc">1,840<span class="mu">kcal</span></div></div>
+        <div class="mc"><div class="ml">BMR (base)</div><div class="mv" id="rb">1,740<span class="mu">kcal</span></div></div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px">Macronutrient Targets</div>
+        <div class="sr"><span class="sl">Protein (30%)</span><span class="sv" id="mp" style="color:var(--navy)">138g/day</span></div>
+        <div class="sr"><span class="sl">Carbohydrates (40%)</span><span class="sv" id="mc">184g/day</span></div>
+        <div class="sr"><span class="sl">Fat (30%)</span><span class="sv" id="mf">61g/day</span></div>
+        <div class="sr"><span class="sl">Fiber (target)</span><span class="sv" style="color:var(--green-l)">25–35g/day</span></div>
+      </div>
+      <div style="position:relative;height:130px"><canvas id="macroChart"></canvas></div>
+      <div class="success-box" style="margin-top:10px">💡 TiraZen™ reduces appetite. Eat protein first at every meal to preserve muscle mass while losing weight.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ FOOD ANALYZER ═══════════════════════ -->
+<div class="pg" id="pg-food">
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div class="ct">AI Food Analyzer</div></div>
+      <div class="fu-box" onclick="analyzeFood()">
+        <div style="font-size:28px;margin-bottom:7px">📷</div>
+        <div style="font-size:13px;font-weight:700;color:var(--navy)">Upload photo or describe your meal</div>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:3px">Click to upload · supports photo, text description, barcode</div>
+      </div>
+      <div class="fr">
+        <label class="lbl">Or type your meal</label>
+        <input class="inp" id="food-inp" value="Koshari with fried onions and tomato sauce">
+      </div>
+      <button class="btn btn-g" style="width:100%" onclick="analyzeFood()">Analyze Meal</button>
+      <div id="food-res" style="display:none;margin-top:14px">
+        <div style="background:var(--gray-100);border-radius:var(--r);padding:13px;border:1.5px solid var(--gray-200)">
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">🍽 Analysis: Koshari (1 serving)</div>
+          <div class="sr"><span class="sl">Estimated Calories</span><span class="sv" style="color:var(--red)">680 kcal (37% of daily target)</span></div>
+          <div class="sr"><span class="sl">Protein</span><span class="sv">18g</span></div>
+          <div class="sr"><span class="sl">Carbohydrates</span><span class="sv" style="color:var(--red)">112g — High ⚠</span></div>
+          <div class="sr"><span class="sl">Fat</span><span class="sv">16g</span></div>
+          <div class="sr"><span class="sl">Fiber</span><span class="sv" style="color:var(--green-l)">8g ✓</span></div>
+          <div class="sr"><span class="sl">Glycemic Index</span><span class="sv" style="color:var(--red)">~72 — High</span></div>
+          <div class="warn" style="margin-top:8px">⚠ High glycemic index. Recommendation: reduce portion to 1 cup, add green salad, take a 15-min walk after eating. Skip the fried onions to reduce fat.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="ct">Smart Food Alternatives</div></div>
+      <div style="font-size:12px;color:var(--gray-600);margin-bottom:11px">Can't find an ingredient? Get a diabetes-friendly swap:</div>
+      <div class="fr">
+        <label class="lbl">Food to replace</label>
+        <select class="sel" id="alt-sel" onchange="showAlts()">
+          <option value="">Select a food...</option>
+          <option value="white rice">White rice</option>
+          <option value="white bread">White bread</option>
+          <option value="sugar">Sugar / sweetener</option>
+          <option value="potato">Potato</option>
+          <option value="pasta">Regular pasta</option>
+          <option value="fruit juice">Fruit juice</option>
+          <option value="full-fat milk">Full-fat milk</option>
+        </select>
+      </div>
+      <div id="alt-out"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--gray-200)">
+        <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px">Foods That Pair Well with TiraZen™</div>
+        <div class="chip">Eggs & lean protein</div>
+        <div class="chip">Leafy greens</div>
+        <div class="chip">Legumes</div>
+        <div class="chip">Whole grains (½ portion)</div>
+        <div class="chip">Nuts & avocado</div>
+        <div class="chip">Berries</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DOCTOR PORTAL ═══════════════════════ -->
+<div class="pg" id="pg-doctor">
+  <div class="tabs">
+    <div class="tab on" onclick="switchTab('msg',this)">Messages</div>
+    <div class="tab" onclick="switchTab('appt',this)">Appointments</div>
+    <div class="tab" onclick="switchTab('qa',this)">Q&A with Doctor</div>
+  </div>
+  <div id="t-msg">
+    <div class="g2">
+      <div>
+        <div class="doc-c">
+          <div class="doc-av">KA<div class="odot"></div></div>
+          <div><div class="doc-nm">Dr. Kareem Al-Amin</div><div class="doc-sp">Endocrinologist · Cairo Medical Center</div></div>
+          <span class="badge b-g">Online</span>
+        </div>
+        <div class="doc-c" style="opacity:0.7">
+          <div class="doc-av" style="background:var(--gray-400)">SF</div>
+          <div><div class="doc-nm">Dr. Sara Fouad</div><div class="doc-sp">Clinical Dietitian · Nutrition Dept.</div></div>
+          <span class="badge b-a">Away</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="doc-av" style="width:30px;height:30px;font-size:11px">KA</div>
+            <div><div class="ct" style="margin:0">Dr. Kareem Al-Amin</div><div style="font-size:10px;color:var(--green-l);font-weight:600">● Online</div></div>
+          </div>
+        </div>
+        <div class="chat-msgs" id="doc-msgs">
+          <div class="mr">
+            <div class="mav" style="background:var(--navy-m);color:white">KA</div>
+            <div class="bub b-ai">Hello Ahmed. I reviewed your Week 12 report. Your HbA1c is 6.8% — that's excellent progress. Let's discuss your next steps at our appointment on Apr 17.</div>
+          </div>
+          <div class="mr u">
+            <div class="mav mav-u">AH</div>
+            <div class="bub b-user">Thank you Doctor! Should I increase my dose next week?</div>
+          </div>
+          <div class="mr">
+            <div class="mav" style="background:var(--navy-m);color:white">KA</div>
+            <div class="bub b-ai">Given your strong HbA1c response, we'll evaluate at your appointment. You may be able to stay at 7.5mg as maintenance. Please bring your injection log.</div>
+          </div>
+        </div>
+        <div class="ci">
+          <input class="inp" id="doc-inp" placeholder="Message Dr. Kareem..." onkeydown="if(event.key==='Enter')sendDoc()" style="flex:1">
+          <button class="btn btn-p" onclick="sendDoc()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="t-appt" style="display:none">
+    <div class="g2">
+      <div>
+        <div class="ct" style="margin-bottom:11px">Upcoming Appointments</div>
+        <div class="appt">
+          <div class="appt-dt"><div class="appt-day">17</div><div class="appt-mon">APR</div></div>
+          <div><div class="appt-ttl">Dr. Kareem — Week 12 Review</div><div class="appt-sub">11:30 AM · Cairo Medical Center, Room 204</div></div>
+          <span class="badge b-g">Confirmed</span>
+        </div>
+        <div class="appt">
+          <div class="appt-dt"><div class="appt-day">19</div><div class="appt-mon">APR</div></div>
+          <div><div class="appt-ttl">Lab Tests — HbA1c + Full Panel</div><div class="appt-sub">8:00 AM · Fasting required 10 hours prior</div></div>
+          <span class="badge b-a">Pending</span>
+        </div>
+        <div class="appt" style="opacity:0.8">
+          <div class="appt-dt" style="background:var(--gray-400)"><div class="appt-day">02</div><div class="appt-mon">MAY</div></div>
+          <div><div class="appt-ttl">Dr. Sara Fouad — Nutrition Review</div><div class="appt-sub">2:00 PM · Video call</div></div>
+          <span class="badge b-b">Scheduled</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px">Request New Appointment</div>
+        <div class="fr"><label class="lbl">Doctor</label><select class="sel"><option>Dr. Kareem Al-Amin</option><option>Dr. Sara Fouad</option></select></div>
+        <div class="fr"><label class="lbl">Preferred date</label><input class="inp" type="date"></div>
+        <div class="fr"><label class="lbl">Appointment type</label><select class="sel"><option>In-person</option><option>Video call</option><option>Phone consultation</option></select></div>
+        <div class="fr"><label class="lbl">Reason for visit</label><input class="inp" placeholder="Brief description..."></div>
+        <button class="btn btn-g" style="width:100%" onclick="this.textContent='✓ Request Sent';this.style.background='var(--green)';setTimeout(()=>{this.textContent='Request Appointment';this.style.background=''},2500)">Request Appointment</button>
+      </div>
+    </div>
+  </div>
+  <div id="t-qa" style="display:none">
+    <div class="g2">
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px">Submit a Question to Your Doctor</div>
+        <div class="fr"><label class="lbl">Category</label><select class="sel"><option>Medication dosage</option><option>Diet guidance</option><option>Side effects</option><option>Lab results</option><option>Other</option></select></div>
+        <div class="fr"><label class="lbl">Your question</label><textarea class="inp" rows="4" placeholder="Type your question in detail..."></textarea></div>
+        <div class="fr"><label class="lbl">Priority</label><select class="sel"><option>Normal (48h response)</option><option>Urgent (within 24h)</option></select></div>
+        <button class="btn btn-g" style="width:100%" onclick="this.textContent='✓ Question Submitted';this.style.background='var(--green)';setTimeout(()=>{this.textContent='Submit Question';this.style.background=''},2500)">Submit Question</button>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px">Previous Q&As</div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy)">Q: Can I inject TiraZen™ in the morning?</div>
+          <div style="font-size:11.5px;color:var(--gray-600);margin-top:4px">A: Yes, TiraZen™ can be taken any consistent time of day, same day each week. Morning is perfectly fine.</div>
+          <div style="font-size:10px;color:var(--gray-400);margin-top:4px">Dr. Kareem · Apr 2, 2025</div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--gray-100)">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy)">Q: My appetite is very low — is this concerning?</div>
+          <div style="font-size:11.5px;color:var(--gray-600);margin-top:4px">A: Appetite suppression is TiraZen™'s primary mechanism. Ensure you still meet your protein target of 120g/day even with reduced hunger.</div>
+          <div style="font-size:10px;color:var(--gray-400);margin-top:4px">Dr. Kareem · Mar 18, 2025</div>
+        </div>
+        <div style="padding:10px 0">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy)">Q: Should I stop Metformin when on TiraZen™?</div>
+          <div style="font-size:11.5px;color:var(--gray-600);margin-top:4px">A: No. We keep both medications for now. Metformin provides complementary benefits. We will reassess at your next HbA1c review.</div>
+          <div style="font-size:10px;color:var(--gray-400);margin-top:4px">Dr. Kareem · Mar 5, 2025</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </div><!-- end content -->
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<script>
+const ptitles={dashboard:'Smart Dashboard',profile:'Patient Profile',doses:'Dose Tracker',roadmap:'Dose Roadmap',assistant:'Smart Assistant',monitor:'AI Health Monitor',supplements:'Supplements',food:'Food Analyzer & Alternatives',calories:'Calorie Calculator',doctor:'Doctor Portal'};
+function nav(id,el){
+  document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  document.getElementById('pt').textContent=ptitles[id]||id;
+  el.classList.add('on');
+  if(id==='calories')setTimeout(calcCal,50);
+}
+function genReport(){
+  const d=document.getElementById('report-conf');
+  d.style.display='block';
+  d.textContent='✓ 12-week report generated and sent to Dr. Kareem Al-Amin successfully!';
+  setTimeout(()=>d.style.display='none',3500);
+}
+function logSE(){
+  const s=document.getElementById('se-s').value;
+  const sv=document.getElementById('se-sv').value;
+  const d=document.getElementById('se-conf');
+  d.style.display='block';
+  d.textContent='✓ Side effect logged: '+sv+' '+s+'. Dr. Kareem has been notified.';
+  setTimeout(()=>d.style.display='none',3500);
+}
+const aqa={
+  'before my injection':'TiraZen™ can be injected regardless of meal timing. However, many patients experience less nausea when injecting after a light meal. Avoid high-fat meals on injection day as they can worsen gastrointestinal side effects.',
+  'miss a dose':'If you miss a dose, administer it as soon as you remember — but only if it is within 4 days of the missed date. If more than 4 days have passed, skip that dose entirely and resume your normal weekly schedule. Never take two doses in the same week.',
+  'nausea':'Mild to moderate nausea is one of the most common side effects of TiraZen™, especially during the first 4–8 weeks or after a dose escalation. It usually improves as your body adjusts. Eat smaller portions, avoid spicy and fatty foods, and stay well-hydrated.',
+  'foods should i avoid':'Minimize: high-fat fried foods, sugary beverages, processed carbohydrates, and very large meals — these worsen nausea and slow weight loss. Prefer: lean proteins, vegetables, legumes, whole grains in small portions, and Mediterranean-style eating.',
+  'see results':'Appetite reduction is typically noticed within the first 1–2 weeks. Meaningful weight loss (1–2kg) is usually visible by weeks 4–6. Blood sugar improvements can occur within the first month. Your HbA1c improvement from 8.2% to 6.8% confirms excellent results so far!',
+  'drink alcohol':'Alcohol should be limited while on TiraZen™. It can worsen nausea, cause hypoglycemia, interfere with blood sugar control, and undermine your weight loss progress. If you do drink, limit to one drink with food — never on an empty stomach.',
+  'store tirazen':'Store unused TiraZen™ pens in the refrigerator (2–8°C). Once in use, a pen can be kept at room temperature (below 30°C) for up to 21 days. Never freeze. Keep away from direct heat and sunlight.'
+};
+function sendAI(){
+  const inp=document.getElementById('ai-inp');
+  const q=inp.value.trim();
+  if(!q)return;
+  const box=document.getElementById('ai-msgs');
+  box.innerHTML+=`<div class="mr u"><div class="mav mav-u">AH</div><div class="bub b-user">${q}</div></div>`;
+  inp.value='';
+  const key=Object.keys(aqa).find(k=>q.toLowerCase().includes(k.split(' ')[1]||k.split(' ')[0]));
+  const ans=key?aqa[key]:`That is a great question, Ahmed. Based on your TiraZen™ 7.5mg regimen and your current health profile, I recommend discussing this with Dr. Kareem at your upcoming appointment on April 17. Would you like me to add this question to your doctor Q&A list for the appointment?`;
+  setTimeout(()=>{
+    box.innerHTML+=`<div class="mr"><div class="mav mav-ai">AI</div><div class="bub b-ai">${ans}</div></div>`;
+    box.scrollTop=9999;
+  },700);
+  box.scrollTop=9999;
+}
+function qaClick(q){document.getElementById('ai-inp').value=q;sendAI();}
+function sendDoc(){
+  const inp=document.getElementById('doc-inp');
+  const q=inp.value.trim();
+  if(!q)return;
+  const box=document.getElementById('doc-msgs');
+  box.innerHTML+=`<div class="mr u"><div class="mav mav-u">AH</div><div class="bub b-user">${q}</div></div>`;
+  inp.value='';
+  setTimeout(()=>{
+    box.innerHTML+=`<div class="mr"><div class="mav" style="background:var(--navy-m);color:white;font-size:10px;width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">KA</div><div class="bub b-ai">Thank you, Ahmed. I've noted your message and will review your case. If this is urgent, please contact the clinic at +20 2 3344 5566.</div></div>`;
+    box.scrollTop=9999;
+  },900);
+}
+function analyzeFood(){
+  document.getElementById('food-res').style.display='block';
+  document.querySelector('.fu-box').style.borderColor='var(--green-l)';
+  document.querySelector('.fu-box').style.background='var(--green-pale)';
+}
+const altDB={
+  'white rice':['Cauliflower rice — ⅓ the carbs, high fiber','Quinoa — more protein & fiber, lower GI','Konjac / shirataki rice — near-zero carbs','Brown rice — same calories, 30% lower GI'],
+  'white bread':['Whole grain bread — lower GI, more fiber','Lettuce wraps — ultra low carb, refreshing','Sourdough — fermented, significantly lower GI','Almond flour bread — low carb, high protein'],
+  'sugar':['Stevia — zero glycemic impact, plant-based','Erythritol — 0 kcal, zero blood sugar effect','Monk fruit sweetener — natural, diabetic safe','Cinnamon — adds sweetness, lowers glucose'],
+  'potato':['Sweet potato — lower GI + rich in fiber','Cauliflower mash — ultra low carb substitute','Turnip — very low carb, versatile','Butternut squash — moderate GI, high nutrients'],
+  'pasta':['Zucchini noodles (zoodles) — ultra low carb','Shirataki noodles — near-zero carbs/calories','Chickpea pasta — 3× more protein','Whole wheat pasta (½ portion) — more fiber'],
+  'fruit juice':['Whole fruit — fiber slows sugar absorption','Infused water — add cucumber, lemon, mint','Unsweetened herbal tea — zero calories','Diluted juice 1:3 with water — lower sugar'],
+  'full-fat milk':['Unsweetened almond milk — 60% fewer calories','Low-fat cow\'s milk — same calcium, less fat','Unsweetened oat milk — creamy texture','Greek yogurt (diluted) — high protein option']
+};
+function showAlts(){
+  const v=document.getElementById('alt-sel').value;
+  const out=document.getElementById('alt-out');
+  if(!v){out.innerHTML='';return;}
+  const alts=altDB[v]||[];
+  out.innerHTML=`<div style="font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 8px">Better alternatives for: ${v}</div>`+alts.map(a=>`<div class="chip" style="display:flex;width:100%;margin:3px 0;border-radius:8px;padding:7px 12px">${a}</div>`).join('');
+}
+function checkSupp(){
+  const v=document.getElementById('supp-inp').value.trim();
+  if(!v)return;
+  const out=document.getElementById('supp-res');
+  const safe=['Vitamin C','B12','Probiotics','Alpha Lipoic Acid','Chromium Picolinate'];
+  const caution=['Iron','Calcium','Fat-soluble Vitamins'];
+  const avoid=['St. John\'s Wort','High-dose Zinc'];
+  const isSafe=safe.some(s=>v.toLowerCase().includes(s.toLowerCase()));
+  const isCaution=caution.some(s=>v.toLowerCase().includes(s.toLowerCase()));
+  const isAvoid=avoid.some(s=>v.toLowerCase().includes(s.toLowerCase()));
+  if(isAvoid){out.innerHTML=`<div style="background:var(--red-pale);padding:9px 12px;border-radius:8px;font-size:12px;color:var(--red);font-weight:600">⚠ Avoid: ${v} may interact with TiraZen™. Discuss with Dr. Kareem before taking.</div>`;}
+  else if(isCaution){out.innerHTML=`<div class="warn">⚠ Take ${v} at least 2 hours apart from TiraZen™ to avoid absorption interference.</div>`;}
+  else{out.innerHTML=`<div class="success-box">✓ ${v} appears generally safe with TiraZen™. Standard dosing is acceptable. Confirm with your pharmacist.</div>`;}
+}
+function switchTab(t,el){
+  ['msg','appt','qa'].forEach(x=>document.getElementById('t-'+x).style.display='none');
+  document.getElementById('t-'+t).style.display='block';
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+}
+let macroChart=null;
+function calcCal(){
+  const age=parseFloat(document.getElementById('cc-age').value)||47;
+  const wt=parseFloat(document.getElementById('cc-wt').value)||91.4;
+  const ht=parseFloat(document.getElementById('cc-ht').value)||175;
+  const act=parseFloat(document.getElementById('cc-act').value)||1.375;
+  const goal=parseFloat(document.getElementById('cc-goal').value)||-500;
+  const bmr=Math.round(10*wt+6.25*ht-5*age+5);
+  const tdee=Math.round(bmr*act);
+  const target=tdee+goal;
+  document.getElementById('rc').innerHTML=target.toLocaleString()+'<span class="mu">kcal</span>';
+  document.getElementById('rb').innerHTML=bmr.toLocaleString()+'<span class="mu">kcal</span>';
+  document.getElementById('mp').textContent=Math.round(target*0.3/4)+'g/day';
+  document.getElementById('mc').textContent=Math.round(target*0.4/4)+'g/day';
+  document.getElementById('mf').textContent=Math.round(target*0.3/9)+'g/day';
+  if(macroChart)macroChart.destroy();
+  const ctx=document.getElementById('macroChart');
+  if(!ctx)return;
+  macroChart=new Chart(ctx,{type:'doughnut',data:{labels:['Protein 30%','Carbs 40%','Fat 30%'],datasets:[{data:[30,40,30],backgroundColor:['#0c2461','#127a4e','#e9a827'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{font:{size:11},padding:8}}}}});
+}
+window.addEventListener('load',()=>{
+  const wCtx=document.getElementById('wChart');
+  if(wCtx)new Chart(wCtx,{type:'line',data:{labels:['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6','Wk7','Wk8','Wk9','Wk10','Wk11','Wk12'],datasets:[{label:'Your weight (kg)',data:[100,99.4,98.8,98.2,97.1,96.3,95.5,94.6,93.8,93,92.3,91.4],borderColor:'#0c2461',backgroundColor:'rgba(12,36,97,0.07)',tension:0.4,fill:true,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#0c2461'},{label:'Clinical average',data:[100,99.6,99.1,98.5,97.7,97,96.3,95.5,94.9,94.2,93.6,92.8],borderColor:'#127a4e',borderDash:[6,4],backgroundColor:'transparent',tension:0.4,borderWidth:1.5,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:90,max:101,ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  const bgCtx=document.getElementById('bgChart');
+  if(bgCtx)new Chart(bgCtx,{type:'line',data:{labels:['W1','W3','W5','W7','W9','W11'],datasets:[{label:'Fasting glucose (mg/dL)',data:[195,178,162,150,138,128],borderColor:'#2355ab',backgroundColor:'rgba(35,85,171,0.08)',tension:0.4,fill:true,borderWidth:2,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:110,max:205,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  const adCtx=document.getElementById('adChart');
+  if(adCtx)new Chart(adCtx,{type:'bar',data:{labels:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],datasets:[{label:'On time',data:[1,1,1,1,1,1,1,1,1,1,0,0],backgroundColor:'#127a4e'},{label:'Delayed',data:[0,0,0,0,0,0,0,0,0,0,1,0],backgroundColor:'#f59e0b'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{font:{size:9}},grid:{display:false}},y:{stacked:true,display:false,max:1.5}}}});
+  const prCtx=document.getElementById('projChart');
+  if(prCtx)new Chart(prCtx,{type:'line',data:{labels:['Wk12','Wk16','Wk20','Wk24','Wk28','Wk32'],datasets:[{label:'Your projection',data:[91.4,89.5,87.8,86.2,84.9,83.5],borderColor:'#0c2461',backgroundColor:'rgba(12,36,97,0.07)',tension:0.4,fill:true,borderWidth:2.5,borderDash:[7,4],pointRadius:3},{label:'Clinical projection',data:[91.4,90.2,88.9,87.7,86.5,85.4],borderColor:'#127a4e',backgroundColor:'transparent',tension:0.4,borderWidth:1.5,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:82,max:93,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  calcCal();
+});
+</script>
+</body>
+</html>
